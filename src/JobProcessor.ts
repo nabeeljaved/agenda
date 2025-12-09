@@ -1,10 +1,11 @@
 import * as debug from 'debug';
-import type { IAgendaJobStatus, IAgendaStatus } from './types/AgendaStatus';
-import type { IJobDefinition } from './types/JobDefinition';
-import type { Agenda, JobWithId } from './index';
-import type { IJobParameters } from './types/JobParameters';
 import { Job } from './Job';
 import { JobProcessingQueue } from './JobProcessingQueue';
+import type { IAgendaJobStatus, IAgendaStatus } from './types/AgendaStatus';
+import type { IJobDefinition } from './types/JobDefinition';
+import type { IJobParameters } from './types/JobParameters';
+import type Agenda from './index';
+import type { JobWithId } from './index';
 
 const log = debug('agenda:jobProcessor');
 
@@ -572,15 +573,15 @@ export class JobProcessor {
 						`callback already called - job ${job.attrs.name} already marked complete`
 					);
 				}
-			} catch (error: any) {
-				job.cancel(error);
+			} catch (error) {
+				job.cancel(error as Error);
 				log.extend('runOrRetry')(
 					'[%s:%s] processing job failed',
 					job.attrs.name,
 					job.attrs._id,
 					error
 				);
-				this.agenda.emit('error', error);
+				this.agenda.emit('error', error as Error);
 			} finally {
 				jobIsRunning = false;
 

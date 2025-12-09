@@ -15,6 +15,7 @@ export function getCallerFilePath(position = 2): string | undefined {
 		// stack[0] holds this file
 		// stack[1] holds where this function was called
 		// stack[2] holds the file we're interested in
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		return stack[position] ? (stack[position] as any).getFileName() : undefined;
 	}
 	return undefined;

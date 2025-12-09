@@ -1,4 +1,4 @@
-import { Agenda } from '../../src';
+import Agenda from '../../src';
 
 process.on('message', message => {
 	if (message === 'cancel') {

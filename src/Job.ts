@@ -1,12 +1,12 @@
+import { ChildProcess, fork } from 'child_process';
 import * as date from 'date.js';
 import * as debug from 'debug';
 import { ObjectId } from 'mongodb';
-import { ChildProcess, fork } from 'child_process';
-import type { Agenda } from './index';
 import type { DefinitionProcessor } from './types/JobDefinition';
 import { IJobParameters, datefields, TJobDatefield } from './types/JobParameters';
-import { JobPriority, parsePriority } from './utils/priority';
 import { computeFromInterval, computeFromRepeatAt } from './utils/nextRunAt';
+import { JobPriority, parsePriority } from './utils/priority';
+import type Agenda from './index';
 
 const log = debug('agenda:job');
 
@@ -36,7 +36,7 @@ export class Job<DATA = unknown | void> {
 			try {
 				this.forkedChild.send('cancel');
 				console.info('canceled child', this.attrs.name, this.attrs._id);
-			} catch (err) {
+			} catch {
 				console.log('cannot send cancel to child');
 			}
 		}
@@ -344,9 +344,9 @@ export class Job<DATA = unknown | void> {
 			} else {
 				this.attrs.nextRunAt = null;
 			}
-		} catch (error: any) {
+		} catch (error) {
 			this.attrs.nextRunAt = null;
-			this.fail(error);
+			this.fail(error as Error);
 		}
 
 		return this;
@@ -385,7 +385,7 @@ export class Job<DATA = unknown | void> {
 						forkHelper.options
 					);
 
-					let childError: any;
+					let childError: unknown;
 					this.forkedChild.on('close', code => {
 						if (code) {
 							console.info(
@@ -407,7 +407,7 @@ export class Job<DATA = unknown | void> {
 						if (typeof message === 'string') {
 							try {
 								childError = JSON.parse(message);
-							} catch (errJson) {
+							} catch {
 								childError = message;
 							}
 						} else {
@@ -424,14 +424,14 @@ export class Job<DATA = unknown | void> {
 			this.agenda.emit('success', this);
 			this.agenda.emit(`success:${this.attrs.name}`, this);
 			log('[%s:%s] has succeeded', this.attrs.name, this.attrs._id);
-		} catch (error: any) {
+		} catch (error) {
 			log('[%s:%s] unknown error occurred', this.attrs.name, this.attrs._id);
 
-			this.fail(error);
+			this.fail(error as Error);
 
 			this.agenda.emit('fail', error, this);
 			this.agenda.emit(`fail:${this.attrs.name}`, error, this);
-			log('[%s:%s] has failed [%s]', this.attrs.name, this.attrs._id, error.message);
+			log('[%s:%s] has failed [%s]', this.attrs.name, this.attrs._id, (error as Error).message);
 		} finally {
 			this.forkedChild = undefined;
 			this.attrs.lockedAt = undefined;

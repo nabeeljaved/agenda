@@ -1,4 +1,4 @@
-import { Agenda } from '../../src';
+import Agenda from '../../src';
 import addTests from './add-tests';
 
 const connStr = process.argv[2];
