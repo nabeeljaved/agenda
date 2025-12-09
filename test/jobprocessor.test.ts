@@ -3,7 +3,7 @@ import { fail } from 'assert';
 import { expect } from 'chai';
 
 import { Db } from 'mongodb';
-import { Agenda } from '../src';
+import Agenda from '../src';
 import { mockMongo } from './helpers/mock-mongodb';
 
 // Create agenda instances

@@ -1,18 +1,17 @@
+import { ForkOptions } from 'child_process';
 import { EventEmitter } from 'events';
 import * as debug from 'debug';
-
 import type { Db, Filter, MongoClientOptions, Sort } from 'mongodb';
 import { SortDirection } from 'mongodb';
-import { ForkOptions } from 'child_process';
-import type { IJobDefinition } from './types/JobDefinition';
-import type { IAgendaConfig } from './types/AgendaConfig';
-import type { IDatabaseOptions, IDbConfig, IMongoOptions } from './types/DbOptions';
-import type { IAgendaStatus } from './types/AgendaStatus';
-import type { IJobParameters } from './types/JobParameters';
 import { Job, JobWithId } from './Job';
 import { JobDbRepository } from './JobDbRepository';
-import { JobPriority, parsePriority } from './utils/priority';
 import { JobProcessor } from './JobProcessor';
+import type { IAgendaConfig } from './types/AgendaConfig';
+import type { IAgendaStatus } from './types/AgendaStatus';
+import type { IDatabaseOptions, IDbConfig, IMongoOptions } from './types/DbOptions';
+import type { IJobDefinition } from './types/JobDefinition';
+import type { IJobParameters } from './types/JobParameters';
+import { JobPriority, parsePriority } from './utils/priority';
 import { calculateProcessEvery } from './utils/processEvery';
 import { getCallerFilePath } from './utils/stack';
 
@@ -32,7 +31,7 @@ const DefaultOptions = {
 /**
  * @class
  */
-export class Agenda extends EventEmitter {
+export default class Agenda extends EventEmitter {
 	readonly attrs: IAgendaConfig & IDbConfig;
 
 	public readonly forkedWorker?: boolean;
@@ -55,7 +54,8 @@ export class Agenda extends EventEmitter {
 	on(event: string, listener: (error: Error, job: JobWithId) => void): this;
 	on(event: 'ready', listener: () => void): this;
 	on(event: 'error', listener: (error: Error) => void): this;
-	on(event: string, listener: (...args) => void): this {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	on(event: string, listener: (...args: any[]) => void): this {
 		if (this.forkedWorker && event !== 'ready' && event !== 'error') {
 			const warning = new Error(`calling on(${event}) during a forkedWorker has no effect!`);
 			console.warn(warning.message, warning.stack);
@@ -105,7 +105,7 @@ export class Agenda extends EventEmitter {
 			defaultLockLimit?: number;
 			lockLimit?: number;
 			defaultLockLifetime?: number;
-			// eslint-disable-next-line @typescript-eslint/ban-types
+			// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 		} & (IDatabaseOptions | IMongoOptions | {}) &
 			IDbConfig & {
 				forkHelper?: { path: string; options?: ForkOptions };
@@ -382,6 +382,7 @@ export class Agenda extends EventEmitter {
 	 */
 	create(name: string): Job<void>;
 	create<DATA = unknown>(name: string, data: DATA): Job<DATA>;
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	create(name: string, data?: unknown): Job<any> {
 		log('Agenda.create(%s, [Object])', name);
 		const priority = this.definitions[name] ? this.definitions[name].priority : 0;
@@ -425,6 +426,7 @@ export class Agenda extends EventEmitter {
 		names: string | string[],
 		data?: unknown,
 		options?: { timezone?: string; skipImmediate?: boolean; forkMode?: boolean }
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	): Promise<Job<any> | Job<any>[]> {
 		/**
 		 * Internal method to setup job that gets run every interval

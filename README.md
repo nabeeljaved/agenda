@@ -1,8 +1,6 @@
 # Agenda
 
-<p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/agenda/agenda@master/agenda.svg" alt="Agenda" width="100" height="100">
-</p>
+> Fork from great package [Agenda](https://github.com/agenda/agenda) to upgrade support for mongodb version 6.20
 
 <p align="center">
   A light-weight job scheduling library for Node.js
